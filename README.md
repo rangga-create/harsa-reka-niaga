@@ -31,14 +31,15 @@ Ada dua cara mengedit katalog produk (`content/products.json` + foto). Keduanya 
 
 ### 1. Lewat browser — `/admin` (untuk tim)
 
-Buka `https://harsarekaniaga.biz.id/admin` (atau domain Netlify), login **Sign In with GitHub**. Setiap editor harus punya akun GitHub dengan akses **Write** ke repo `rangga-create/harsa-reka-niaga` — undang lewat GitHub repo → Settings → Collaborators.
+Buka `https://harsarekaniaga.biz.id/admin` (atau domain Netlify), login pakai **email + password** yang dibuatkan admin lewat Sveltia CMS Additions (Worker Cloudflare di `sveltia-cms-additions.ranggasaputraaaa453.workers.dev`, diatur di `public/admin/config.yml`). Editor **tidak perlu akun GitHub**: Worker yang meneruskan commit ke repo `rangga-create/harsa-reka-niaga` lewat GitHub App yang hanya terinstall di repo itu. Akun & role tim dikelola admin di menu **Administration** dalam `/admin` (admin tunggal = pemilik; tim lain cukup role Editor).
 
-Di dalamnya ada satu halaman **Katalog Produk**: edit kategori, tambah/hapus produk, ganti deskripsi/highlights, dan upload foto produk (foto baru masuk `public/media/uploads/`). Klik **Publish** → commit ke `main` → situs rebuild sendiri. Tidak ada tombol simpan server lain.
+Di dalamnya ada satu halaman **Katalog Produk**: edit kategori, tambah/hapus produk, ganti deskripsi/highlights, dan upload foto produk (foto baru masuk `public/media/uploads/`). Klik **Publish** → commit ke `main` oleh GitHub App → Netlify rebuild otomatis. Tidak ada tombol simpan server lain.
 
-Setup sekali (sudah harus dilakukan pemilik repo):
-1. Buat repo publik `rangga-create/harsa-reka-niaga` dan push kode ini ke branch `main`.
-2. Hubungkan repo itu ke site Netlify `harsa-reka-niaga` (dashboard Netlify → Site configuration → Build & deploy → Continuous deployment) supaya push memicu build.
-3. Daftarkan OAuth app GitHub di https://github.com/settings/applications/new dengan **Authorization callback URL** `https://api.netlify.com/auth/done`, lalu di dashboard Netlify masuk **Project configuration → Security → OAuth → Install Provider → GitHub** dan isi Client ID + Client Secret dari app itu (jangan commit secret ke repo). Ini yang membuat tombol "Sign In with GitHub" di `/admin` berfungsi; tanpa langkah ini `/admin` tampil tapi login gagal.
+Setup sekali oleh pemilik repo (langkah 1–2 sudah selesai 2026-12-24, auto-deploy terverifikasi):
+1. Repo publik `rangga-create/harsa-reka-niaga` di GitHub, branch `main`. ✅
+2. Repo terhubung ke site Netlify `harsa-reka-niaga` (install Netlify GitHub App + Link repository di dashboard Netlify) sehingga push memicu build. ✅
+3. Deploy Worker Additions: tombol **Deploy to Cloudflare** di https://sveltiacms.app/docs/additions/setup dengan `ADMIN_SECRET` acak ≥32 karakter (simpan di password manager, jangan pernah commit/chat), lalu nyalakan Production URL `workers.dev` di dashboard Cloudflare. ✅
+4. Jalankan setup wizard: buka `/admin` → **Use Admin Secret** → buat akun admin pertama (email+password Additions) → install GitHub App dari wizard dengan pilihan **Only select repositories** = hanya `harsa-reka-niaga`. Setelah itu buat akun tim di menu **Administration**. Catatan: JANGAN connect repo `harsa-reka-niaga` ini ke Cloudflare Workers Builds — situs Next.js static export ini memang hanya dideploy lewat Netlify; Cloudflare hanya menjalankan Worker Additions dari repo template-nya.
 
 ### 2. Lewat terminal — `scripts/admin.mjs` (shortcut lokal)
 

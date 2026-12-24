@@ -1,11 +1,15 @@
 # Sveltia CMS — Harsa Reka Niaga
-# Login: akun GitHub dengan akses tulis ke repo ini.
-# OAuth ditangani Netlify (Project configuration > Security > OAuth > GitHub),
-# jadi base_url sengaja TIDAK diisi. Lihat README.md bagian "Admin".
+# Login email/password lewat Sveltia CMS Additions (Cloudflare Worker di
+# base_url bawah): editor tidak perlu akun GitHub. Worker meneruskan commit
+# ke repo ini lewat GitHub App yang hanya terinstall di repo ini.
+# Setup wizard pertama kali ada di /admin ("Use Admin Secret").
+# Lihat README.md bagian "Admin".
 backend:
   name: github
   repo: rangga-create/harsa-reka-niaga
   branch: main
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.ranggasaputraaaa453.workers.dev
 
 publish_mode: simple
 
