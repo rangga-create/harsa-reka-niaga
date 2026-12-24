@@ -1,0 +1,43 @@
+# HANDOFF — Harsa Reka Niaga (Netlify) — sesi lanjut 2026-12-14
+
+## Status terakhir (terverifikasi via API, bukan asumsi)
+
+- Kode: SELESAI. Semua `hello@harsarekaniaga.com`/`mailto:` dihapus dari `app/`+`components/` (grep = 0), semua CTA diarahkan ke `/inquiry?product=|service=|topic=` (prefill), footer -> `/contact`.
+- Form: `components/ContactForm.js` & `components/InquiryForm.js` sudah POST (AJAX) ke `/__forms.html` (Netlify Forms) lalu redirect `/thank-you`. Skeleton: `public/__forms.html` (form `contact`: name,email,company,type,message,bot-field; form `inquiry`: name,email,company,phone,interest,product,volume,specification,packaging,destination,timeline,message,bot-field).
+- Build: `npm run build` sukses (22 halaman). `netlify.toml` ada (publish `out`, NODE_VERSION 22). `.netlify/` sudah di `.gitignore`.
+- Netlify: CLI login OK (Angga BMW / ranggasaputraaaa453@gmail.com, team `rangga-create`, plan `credit-free` = Forms gratis unlimited). Site `harsa-reka-niaga` dibuat & ter-link lokal (`.netlify/state.json`), URL https://harsa-reka-niaga.netlify.app, deploy production `ready` id `6b1f9cf4e18645da2a14d449`.
+
+## BLOCKER (harus klik dashboard — API/CLI resmi tidak bisa)
+
+Pengecekan terakhir via `netlify api getSite`: `sso_login=true`, `ignore_html_forms=true`, forms terdeteksi `[]`, situs publik balas 401 edge-access. Klik yang diklaim selesai BELUM berubah di API. Ulangi di https://app.netlify.com/projects/harsa-reka-niaga :
+1. Menu Forms -> Enable form detection
+2. Project configuration -> General -> Visitor access -> Project visibility -> Edit visibility -> Customize this project's visibility -> Public (scope Production and previews) -> Save
+3. Forms -> Submission notifications -> Email notifications -> ranggasaputraaaa453@gmail.com -> Save
+
+## Perintah resume (dari folder harsa-nextjs)
+
+```powershell
+netlify status   # pastikan masih login & ter-link
+netlify api getSite --data '{\"site_id\":\"4e88fb11-c331-441b-8692-d101ade2d052\"}' | Select-String 'sso_login|ignore_html_forms'   # target: false/false
+netlify deploy --prod --no-build --json   # picu scan form setelah detection ON
+netlify api listSiteForms --data '{\"site_id\":\"4e88fb11-c331-441b-8692-d101ade2d052\"}'   # target: contact + inquiry
+curl.exe -s -o NUL -w "main:%{http_code}\n" https://harsa-reka-niaga.netlify.app/   # target: 200
+```
+
+Lalu test submit sungguhan dari production (form inquiry + contact), verifikasi `listSiteSubmissions`, dan minta user cek email notifikasi masuk di Gmail.
+
+## Catatan
+
+- Keputusan: tidak beli domain sekarang; `hello@harsarekaniaga.com` sengaja tidak ditampilkan; penerima form = Gmail di atas. Nanti kalau domain dibeli: hubungkan custom domain + Cloudflare Email Routing `hello@` -> Gmail, tampilkan lagi emailnya.
+- CLI terinstall global v26.2.0 (node 22.12). Redeploy kapan pun: `netlify deploy --build --prod` atau `--no-build` bila `out/` sudah jadi.
+
+## Update 2026-12-24 — GitHub + CMS admin (Sveltia di /admin)
+
+- `git init -b main` SUDAH dilakukan di folder ini (sebelumnya bukan git repo). Refactor selesai: data produk pindah dari hardcode di `lib/products.js` ke `content/products.json`; `lib/products.js` kini loader tipis dengan API yang sama, jadi `app/page.js`, `app/products/page.js`, `components/HomeSearch.js`, `components/SearchExplorer.js` tidak berubah. `npm run build` terverifikasi sukses (32 halaman; `/admin`, `config.yml`, dan produk dari JSON terkonfirmasi ada di `out/`).
+- Admin browser di `/admin` memakai Sveltia CMS (`public/admin/`, config `public/admin/config.yml`, backend GitHub `rangga-create/harsa-reka-niaga`, foto upload ke `public/media/uploads/`). News tetap otomatis via `scripts/fetch-news.mjs`, sengaja tidak masuk CMS. CLI lokal `scripts/admin.mjs` (`list`/`validate`/`add`/`photo`) juga sudah ada. Detail cara pakai + batasan: README bagian "Admin".
+- `netlify status` terbaru: Project URL sudah `https://harsarekaniaga.biz.id` (custom domain ternyata sudah terhubung sejak HANDOFF awal).
+- SISA LANGKAH MANUAL (browser pemilik akun, belum bisa dari CLI):
+  1. Buat repo publik `rangga-create/harsa-reka-niaga` di GitHub lalu push branch `main` folder ini (`gh` CLI sudah terinstall di mesin ini, tinggal `gh auth login`, atau buat repo kosong via web lalu `git push -u origin main`).
+  2. Di dashboard Netlify: hubungkan repo itu ke site `harsa-reka-niaga` (Site configuration → Build & deploy → Continuous deployment) agar push = auto-build.
+  3. Register OAuth app di https://github.com/settings/applications/new (callback `https://api.netlify.com/auth/done`), lalu di Netlify **Project configuration → Security → OAuth → Install Provider → GitHub** isi Client ID/Secret-nya. Tanpa ini tombol login GitHub di `/admin` gagal.
+  4. Undang tim ke repo GitHub sebagai Collaborator (akses Write) — mereka login `/admin` dengan akun GitHub masing-masing.

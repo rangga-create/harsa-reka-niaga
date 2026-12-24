@@ -1,0 +1,93 @@
+{
+  "categories": [
+    { "key": "agricultural", "label": "Agricultural Products" },
+    { "key": "feed", "label": "Feed Ingredients" },
+    { "key": "biomass", "label": "Biomass & By-products" }
+  ],
+  "products": [
+    {
+      "slug": "shelled-corn",
+      "name": "Shelled Corn",
+      "aliasId": "Jagung Pipil",
+      "category": "agricultural",
+      "status": "Available on inquiry",
+      "description": "Corn kernels for feed and industrial requirements, subject to specification and availability.",
+      "highlights": ["Bulk / bagged", "Moisture as agreed in quotation / COA"],
+      "image": "/media/documentation/poster-08.jpg",
+      "imageAlt": "Shelled corn kernels being poured in a warehouse",
+      "detailHref": "/products/agricultural/corn"
+    },
+    {
+      "slug": "corn-flour",
+      "name": "Corn Flour",
+      "aliasId": "Tepung Jagung",
+      "category": "agricultural",
+      "status": "Available on inquiry",
+      "description": "Ground corn flour sourced through our supplier network, confirmed per inquiry.",
+      "highlights": ["Milled corn", "Packaging per buyer requirement"],
+      "image": "/media/documentation/poster-04.jpg",
+      "imageAlt": "Yellow corn flour being poured into a sack",
+      "detailHref": null
+    },
+    {
+      "slug": "garlic",
+      "name": "Garlic",
+      "aliasId": "Bawang Putih",
+      "category": "agricultural",
+      "status": "Available on inquiry",
+      "description": "Garlic bulbs for buyer requirements, sourced through our supplier network and confirmed per inquiry.",
+      "highlights": ["Size & grade per inquiry", "Packaging per buyer requirement"],
+      "image": "/images/products-garlic.jpg",
+      "imageAlt": "Garlic bulb and clove",
+      "detailHref": null
+    },
+    {
+      "slug": "soybean-meal",
+      "name": "Soybean Meal",
+      "aliasId": "Bungkil Kedelai",
+      "category": "feed",
+      "status": "Available on inquiry",
+      "description": "Soybean meal for feed formulations, subject to specification and availability confirmation.",
+      "highlights": ["Feed ingredient", "Protein content confirmed per inquiry"],
+      "image": "/media/documentation/poster-06.jpg",
+      "imageAlt": "Checking the texture of soybean meal powder",
+      "detailHref": null
+    },
+    {
+      "slug": "palm-kernel-meal",
+      "name": "Palm Kernel Meal",
+      "aliasId": "Bungkil Sawit",
+      "category": "feed",
+      "status": "Available on inquiry",
+      "description": "Palm kernel meal for feed requirements, subject to specification and availability confirmation.",
+      "highlights": ["Feed ingredient", "Specification confirmed per inquiry"],
+      "image": "/media/documentation/poster-05.jpg",
+      "imageAlt": "Checking palm kernel meal powder in a warehouse",
+      "detailHref": null
+    },
+    {
+      "slug": "wood-pellet",
+      "name": "Wood Pellet",
+      "aliasId": "Pelet Kayu",
+      "category": "biomass",
+      "status": "Available on inquiry",
+      "description": "Wood pellets for biomass energy requirements, sourced through our supplier network and confirmed per inquiry.",
+      "highlights": ["Bagged pellets", "Size & moisture confirmed per inquiry"],
+      "image": "/media/documentation/poster-01.jpg",
+      "imageAlt": "Wood pellets inside a sack",
+      "detailHref": null
+    },
+    {
+      "slug": "biomass",
+      "name": "Biomass",
+      "aliasId": "Biomassa",
+      "category": "biomass",
+      "status": "Available on inquiry",
+      "description": "Selected biomass materials based on buyer requirements, specifications, and availability.",
+      "highlights": ["Material per buyer requirement", "Volume confirmed per inquiry"],
+      "image": "/media/documentation/poster-02.jpg",
+      "imageAlt": "Bulk biomass material stacked in a warehouse",
+      "detailHref": null
+    }
+  ]
+}

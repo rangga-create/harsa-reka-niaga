@@ -1,0 +1,116 @@
+# Sveltia CMS — Harsa Reka Niaga
+# Login: akun GitHub dengan akses tulis ke repo ini.
+# OAuth ditangani Netlify (Project configuration > Security > OAuth > GitHub),
+# jadi base_url sengaja TIDAK diisi. Lihat README.md bagian "Admin".
+backend:
+  name: github
+  repo: rangga-create/harsa-reka-niaga
+  branch: main
+
+publish_mode: simple
+
+# Foto upload baru masuk public/media/uploads/, tampil di situs sebagai /media/uploads/...
+media_folder: public/media/uploads
+public_folder: /media/uploads
+
+collections:
+  - name: products
+    label: Katalog Produk
+    label_singular: Katalog Produk
+    description: >-
+      Produk yang tampil di halaman /products, homepage, dan pencarian.
+      News di /insights TIDAK diedit di sini — itu otomatis dari RSS Google News
+      setiap build (scripts/fetch-news.mjs).
+    files:
+      - name: catalog
+        label: Produk & Kategori
+        file: content/products.json
+        fields:
+          - label: Kategori Produk
+            name: categories
+            widget: list
+            summary: "{{label}}"
+            hint: >-
+              Urutan tampil kategori mengikuti urutan di sini.
+              JANGAN rename/ganti key yang sudah ada (agricultural, feed, biomass)
+              karena key dipakai kode situs untuk mengelompokkan produk.
+            min: 1
+            max: 10
+            fields:
+              - label: Key (teknis, jangan diubah)
+                name: key
+                widget: string
+                required: true
+                pattern: ["^[a-z0-9-]+$", "Key hanya boleh huruf kecil, angka, dan tanda -"]
+              - label: Label tampil
+                name: label
+                widget: string
+                required: true
+          - label: Produk
+            name: products
+            widget: list
+            summary: "{{name}} ({{aliasId}})"
+            hint: >-
+              Urutan produk di halaman mengikuti urutan di sini.
+              Jangan isi angka spesifikasi/MOQ kecuali sudah terkonfirmasi —
+              tulis "confirmed per inquiry" seperti produk yang ada.
+            min: 1
+            fields:
+              - label: Slug
+                name: slug
+                widget: string
+                required: true
+                pattern: ["^[a-z0-9-]+$", "Slug hanya boleh huruf kecil, angka, dan tanda - (contoh: shelled-corn)"]
+                hint: "Huruf kecil tanpa spasi, pakai tanda - (contoh: shelled-corn)"
+              - label: Nama Produk (Inggris)
+                name: name
+                widget: string
+                required: true
+              - label: Alias (Bahasa Indonesia)
+                name: aliasId
+                widget: string
+                required: true
+              - label: Kategori
+                name: category
+                widget: select
+                required: true
+                options:
+                  - agricultural
+                  - feed
+                  - biomass
+              - label: Status
+                name: status
+                widget: select
+                required: true
+                default: Available on inquiry
+                options:
+                  - label: Available on inquiry
+                    value: Available on inquiry
+              - label: Deskripsi
+                name: description
+                widget: text
+                required: true
+                rows: 3
+                hint: "Spesifikasi & volume selalu 'confirmed per inquiry' — jangan isi angka spek/MOQ yang belum terkonfirmasi."
+              # TANPA sub-fields: highlights adalah list of string persis seperti di JSON.
+              - label: Highlights
+                name: highlights
+                widget: list
+                required: true
+                min: 1
+                max: 4
+              - label: Foto Produk
+                name: image
+                widget: image
+                required: true
+                hint: "Upload foto baru di sini (masuk public/media/uploads/). Usahakan ukuran kecil agar repo tidak membengkak."
+              - label: Teks alternatif foto (Inggris)
+                name: imageAlt
+                widget: string
+                required: true
+                hint: "Jelaskan isi foto, contoh: 'Shelled corn kernels being poured in a warehouse'"
+              - label: Halaman detail (opsional)
+                name: detailHref
+                widget: string
+                required: false
+                hint: "Kosongkan bila belum ada halaman detail. Contoh yang sudah ada: /products/agricultural/corn"
