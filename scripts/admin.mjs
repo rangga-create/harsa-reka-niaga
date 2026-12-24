@@ -79,38 +79,65 @@ function cmdValidate(data) {
   }
 }
 
-async function ask(rl, label, fallback) {
-  const suffix = fallback ? ` [${fallback}]` : "";
-  const answer = (await rl.question(`${label}${suffix}: `)).trim();
-  return answer || fallback || "";
+// Pembaca jawaban: interaktif di TTY; kalau stdin di-pipe, semua baris
+// dibaca sekali di awal lalu dikonsumsi berurutan (readline question
+// per pertanyaan tidak andal untuk input pipe).
+async function makeAsker() {
+  if (process.stdin.isTTY) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    return {
+      ask: async (label, fallback) => {
+        const suffix = fallback ? ` [${fallback}]` : "";
+        const answer = (await rl.question(`${label}${suffix}: `)).trim();
+        return answer || fallback || "";
+      },
+      close: () => rl.close(),
+    };
+  }
+  const raw = await new Promise((resolve) => {
+    let buffer = "";
+    process.stdin.on("data", (chunk) => (buffer += chunk));
+    process.stdin.on("end", () => resolve(buffer));
+  });
+  const lines = raw.split(/\r?\n/);
+  let index = 0;
+  return {
+    ask: async (label, fallback) => {
+      const suffix = fallback ? ` [${fallback}]` : "";
+      process.stdout.write(`${label}${suffix}: `);
+      const answer = (lines[index++] ?? "").trim();
+      return answer || fallback || "";
+    },
+    close: () => {},
+  };
 }
 
 async function cmdAdd(data) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const { ask, close } = await makeAsker();
   try {
     const catKeys = data.categories.map((c) => c.key).join(", ");
     let slug = "";
     while (!SLUG_RE.test(slug)) {
-      slug = await ask(rl, "Slug (huruf kecil, tanpa spasi, pakai -)");
+      slug = await ask("Slug (huruf kecil, tanpa spasi, pakai -)");
       if (data.products.some((p) => p.slug === slug)) {
         console.log("Slug sudah dipakai, coba yang lain.");
         slug = "";
       }
     }
-    const name = await ask(rl, "Nama produk (Inggris)");
-    const aliasId = await ask(rl, "Alias Bahasa Indonesia");
-    let category = await ask(rl, `Kategori (${catKeys})`, data.categories[0].key);
+    const name = await ask("Nama produk (Inggris)");
+    const aliasId = await ask("Alias Bahasa Indonesia");
+    let category = await ask(`Kategori (${catKeys})`, data.categories[0].key);
     while (!data.categories.some((c) => c.key === category)) {
       console.log(`Kategori harus salah satu dari: ${catKeys}`);
-      category = await ask(rl, "Kategori", data.categories[0].key);
+      category = await ask("Kategori", data.categories[0].key);
     }
-    const description = await ask(rl, "Deskripsi (cukup 'confirmed per inquiry' untuk spek/volume)");
-    const highlightsRaw = await ask(rl, "Highlights (pisah koma)");
+    const description = await ask("Deskripsi (cukup 'confirmed per inquiry' untuk spek/volume)");
+    const highlightsRaw = await ask("Highlights (pisah koma)");
     const highlights = highlightsRaw.split(",").map((s) => s.trim()).filter(Boolean);
-    const photoPath = await ask(rl, "Path file foto lokal (kosong = pakai placeholder bawang putih)");
+    const photoPath = await ask("Path file foto lokal (kosong = pakai placeholder bawang putih)");
     const image = photoPath ? copyPhoto(photoPath) : "/images/products-garlic.jpg";
-    const imageAlt = await ask(rl, "Teks alternatif foto (Inggris)");
-    const detailHref = await ask(rl, "Halaman detail (kosongkan bila tidak ada)");
+    const imageAlt = await ask("Teks alternatif foto (Inggris)");
+    const detailHref = await ask("Halaman detail (kosongkan bila tidak ada)");
 
     data.products.push({
       slug,
@@ -136,7 +163,7 @@ async function cmdAdd(data) {
     console.log(`\nProduk "${name}" (${slug}) ditambahkan ke content/products.json`);
     console.log("Jangan lupa: git add content public/media/uploads && git commit && git push");
   } finally {
-    rl.close();
+    close();
   }
 }
 
